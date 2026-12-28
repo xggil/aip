@@ -3,7 +3,7 @@
 <title>AIP</title><meta name="robots" content="noindex"><meta name="theme-color" content="#1f3864">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f3864'/%3E%3Cpath d='M6 11h10V6l11 10-11 10v-5H6z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="app.css"></head><body>
-<header><b class="logo">AIP</b><nav id="menu" hidden aria-label="Módulos"><button data-v="actual">Actual</button><button data-v="maestros">Datos maestros</button><label class="proy"><span>Proyecto</span><select id="proyecto"></select></label></nav><span class="sep"></span><span id="quien" hidden></span><button id="salir" hidden>Salir</button></header>
+<header><b class="logo">AIP</b><nav id="menu" hidden aria-label="Módulos"><button data-v="actual">Actual</button><button data-v="maestros">Datos maestros</button></nav><span class="sep"></span><span id="quien" hidden></span><button id="salir" hidden>Salir</button></header>
 <p id="aviso" role="status" hidden></p>
 <main>
 <section id="login" hidden><form id="lf"><h1>Alstom Industrial Planning</h1><h2 id="ltit"></h2>
@@ -11,7 +11,7 @@
 <p class="soft" id="lnota"></p><p class="err" id="lerr" aria-live="polite"></p><p id="lok" aria-live="polite"></p><button class="p" id="lbot"></button>
 <p id="lotros"><button type="button" class="enlace" data-m="entrar">Ya tengo cuenta</button><button type="button" class="enlace" data-m="crear">Crear cuenta</button><button type="button" class="enlace" data-m="olvido">He olvidado la contraseña</button></p></form></section>
 <section id="sinacceso" hidden><h2>Tu correo todavía no tiene acceso</h2><p>La cuenta existe, pero falta que un administrador de AIP la autorice.</p></section>
-<section id="actual" hidden><div class="cab"><h1 id="fecha"></h1><button id="detalle" aria-pressed="false">Ver detalle de pintura</button><button id="deshacer">Deshacer</button></div><div id="vista"></div><p class="soft" id="resumen"></p></section>
+<section id="actual" hidden><div class="cab"><h1 id="fecha"></h1><div id="proyectos" role="group" aria-label="Proyecto"></div><span class="sep"></span><span class="par"><button data-modo="visual" aria-pressed="true">Visual</button><button data-modo="tabla" aria-pressed="false">Tabla</button></span><button id="detalle" aria-pressed="false">Ver detalle de pintura</button><button id="deshacer">Deshacer</button></div><div id="vista"></div><div id="tabla" hidden></div><p class="soft" id="resumen"></p></section>
 <section id="maestros" hidden><div id="hojas" role="navigation" aria-label="Datos maestros"></div><div id="hoja"></div></section>
 </main><dialog id="dlg"></dialog>
 <script src="supabase-js.js"></script><script type="module" src="app.js"></script></body></html>

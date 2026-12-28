@@ -18,6 +18,6 @@ export function dialogo({ titulo, cuerpo, boton, guardar, extra = '' }) {
   return { d, f, correr, cerrar };
 }
 /* Días laborables */
-let fest = new Set();
-export const ponerFestivos = l => { fest = new Set(l); };
-export function dias(a, b) { if (!a || !b) return null; let n = 0; const x = new Date(a + 'T12:00Z'), y = new Date(b + 'T12:00Z'); while (x < y) { x.setUTCDate(x.getUTCDate() + 1); if (x.getUTCDay() % 6 && !fest.has(x.toISOString().slice(0, 10))) n++; } return n; }
+let fest = new Map();
+export const ponerFestivos = l => { fest = new Map(l.map(f => [f.fecha, f.laborable])); };
+export function dias(a, b) { if (!a || !b) return null; let n = 0; const x = new Date(a + 'T12:00Z'), y = new Date(b + 'T12:00Z'); while (x < y) { x.setUTCDate(x.getUTCDate() + 1); const f = fest.get(x.toISOString().slice(0, 10)); if (x.getUTCDay() % 6 ? f === undefined : f === true) n++; } return n; }

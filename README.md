@@ -8,7 +8,7 @@ Web estática sin compilación, publicada con GitHub Pages. Los datos están en 
 
 - `app.js`: entrada y menú
 - `actual.js`: vista de las líneas y registro de movimientos
-- `maestros.js`: proyectos, composición, líneas, rutas, orden y calendario
+- `maestros.js`, `rejilla.js`: datos maestros y tabla editable común a todos ellos
 - `datos.js`, `ui.js`: acceso a la base de datos y piezas comunes
 - `supabase/`: esquema, funciones y permisos de la base de datos, sin datos
 - `supabase-js.js`: biblioteca de Supabase, licencia MIT en `LICENSE-supabase.txt`
