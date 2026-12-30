@@ -1,17 +1,21 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AIP</title><meta name="robots" content="noindex"><meta name="theme-color" content="#1f3864">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f3864'/%3E%3Cpath d='M6 11h10V6l11 10-11 10v-5H6z' fill='%23fff'/%3E%3C/svg%3E">
+<title>AIP · Industrial Planning</title><meta name="robots" content="noindex"><meta name="theme-color" content="#1f2f54">
+<link rel="icon" href="icono.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icono-180.png"><link rel="manifest" href="app.webmanifest">
+<meta name="apple-mobile-web-app-title" content="AIP"><meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="app.css"></head><body>
-<header><b class="logo">AIP</b><nav id="menu" hidden aria-label="Módulos"><button data-v="actual">Actual</button><button data-v="maestros">Datos maestros</button></nav><span class="sep"></span><span id="quien" hidden></span><button id="salir" hidden>Salir</button></header>
+<header><button id="marca" title="Instalar AIP en el móvil"><img src="icono.svg" alt="" width="40" height="40"><span><b>AIP</b><small>Industrial Planning</small></span></button>
+<nav id="menu" hidden aria-label="Menú principal"><button data-v="actual">Actual</button><button data-v="maestro">Maestro</button><button data-v="usuarios">Usuarios</button></nav><span class="sep"></span><button id="yo" hidden title="Editar mis datos"></button></header>
+<nav id="sub" hidden aria-label="Opciones"></nav>
 <p id="aviso" role="status" hidden></p>
 <main>
-<section id="login" hidden><form id="lf"><h1>Alstom Industrial Planning</h1><h2 id="ltit"></h2>
+<section id="login" hidden><form id="lf"><h1>AIP · Industrial Planning</h1><h2 id="ltit"></h2>
 <label id="cmail">Correo<input id="mail" type="email" autocomplete="username" required></label><label id="cpass">Contraseña<input id="pass" type="password" required></label>
 <p class="soft" id="lnota"></p><p class="err" id="lerr" aria-live="polite"></p><p id="lok" aria-live="polite"></p><button class="p" id="lbot"></button>
 <p id="lotros"><button type="button" class="enlace" data-m="entrar">Ya tengo cuenta</button><button type="button" class="enlace" data-m="crear">Crear cuenta</button><button type="button" class="enlace" data-m="olvido">He olvidado la contraseña</button></p></form></section>
-<section id="sinacceso" hidden><h2>Tu correo todavía no tiene acceso</h2><p>La cuenta existe, pero falta que un administrador de AIP la autorice.</p></section>
-<section id="actual" hidden><div class="cab"><h1 id="fecha"></h1><div id="proyectos" role="group" aria-label="Proyecto"></div><span class="sep"></span><span class="par"><button data-modo="visual" aria-pressed="true">Visual</button><button data-modo="tabla" aria-pressed="false">Tabla</button></span><button id="detalle" aria-pressed="false">Ver detalle de pintura</button><button id="deshacer">Deshacer</button></div><div id="vista"></div><div id="tabla" hidden></div><p class="soft" id="resumen"></p></section>
-<section id="maestros" hidden><div id="hojas" role="navigation" aria-label="Datos maestros"></div><div id="hoja"></div></section>
+<section id="sinacceso" hidden><h2>Tu correo todavía no tiene acceso</h2><p>La cuenta existe, pero falta que un administrador de AIP te invite.</p><button data-salir>Salir</button></section>
+<section id="actual" hidden><div class="cab" id="barra"></div><div id="vista"></div></section>
+<section id="maestro" hidden></section>
+<section id="usuarios" hidden></section>
 </main><dialog id="dlg"></dialog>
 <script src="supabase-js.js"></script><script type="module" src="app.js"></script></body></html>

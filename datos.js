@@ -12,6 +12,8 @@ export async function leer(tabla, filtro = {}, orden = 'id') {
     const d = ok(await q); out.push(...d); if (d.length < 1000) return out;
   }
 }
+export async function urlPlano(ruta) { const { data, error } = await sb.storage.from('plano').createSignedUrl(ruta, 86400); if (error) throw new Error('No se puede abrir la foto de la planta.'); return data.signedUrl; }
+export async function subirPlano(ruta, f) { const { error } = await sb.storage.from('plano').upload(ruta, f, { contentType: f.type }); if (error) throw new Error('No se ha podido subir la foto: ' + error.message); }
 const uno = d => { if (!d?.length) throw new Error('No se ha guardado: no tienes permiso para hacer este cambio.'); return d; };
 export const crear = async (t, fila) => uno(ok(await sb.from(t).insert(fila).select()));
 export const cambiar = async (t, donde, v) => uno(ok(await sb.from(t).update(v).match(donde).select()));

@@ -14,10 +14,14 @@ export function dialogo({ titulo, cuerpo, boton, guardar, extra = '' }) {
   d.querySelector('.cerrar').onclick = cerrar;
   const correr = async fn => { err.textContent = ''; const b = [...d.querySelectorAll('button')]; b.forEach(x => x.disabled = true); try { const r = await fn(f); if (r !== false) cerrar(); } catch (e) { err.textContent = e.message; } finally { b.forEach(x => x.disabled = false); } };
   f.onsubmit = e => { e.preventDefault(); if (guardar) correr(guardar); };
-  if (!d.open) d.showModal();
+  if (!d.open) d.showModal(); d.scrollTop = 0;
   return { d, f, correr, cerrar };
 }
+export const avatar = (u, t) => u.foto ? `<img class="avatar" src="${esc(u.foto)}" alt="" width="${t}" height="${t}">` : `<i class="avatar" style="width:${t}px;height:${t}px;font-size:${t * .4}px">${esc(((u.nombre || u.email || '?')[0] + (u.apellido || '').slice(0, 1)).toUpperCase())}</i>`;
+export const TALLER = [['caldereria', 'Calderería'], ['pintura', 'Pintura'], ['electrico', 'Taller eléctrico'], ['fitting', 'Fitting'], ['final', 'Testing']];
+export const ts3 = n => String(n).padStart(3, '0');
 /* Días laborables */
-let fest = new Map();
-export const ponerFestivos = l => { fest = new Map(l.map(f => [f.fecha, f.laborable])); };
-export function dias(a, b) { if (!a || !b) return null; let n = 0; const x = new Date(a + 'T12:00Z'), y = new Date(b + 'T12:00Z'); while (x < y) { x.setUTCDate(x.getUTCDate() + 1); const f = fest.get(x.toISOString().slice(0, 10)); if (x.getUTCDay() % 6 ? f === undefined : f === true) n++; } return n; }
+let fest = new Set();
+export const ponerFestivos = l => { fest = new Set(l.map(f => f.fecha)); };
+export function dias(a, b) { if (!a || !b) return null; let n = 0; const x = new Date(a + 'T12:00Z'), y = new Date(b + 'T12:00Z'); while (x < y) { x.setUTCDate(x.getUTCDate() + 1); if (x.getUTCDay() % 6 && !fest.has(x.toISOString().slice(0, 10))) n++; } return n; }
+export const guarda = (k, v) => { try { localStorage.setItem('aip3-' + k, v); } catch { } }, lee = k => { try { return localStorage.getItem('aip3-' + k); } catch { return null; } };
