@@ -1,10 +1,15 @@
 import { sb, leer, rpc } from './datos.js';
 import { $, esc, aviso, dialogo, avatar } from './ui.js';
+import { describir } from './cambios.js';
 export const opcion = {};
 const ROL = { admin: 'Administrador', editor: 'Editor', lector: 'Solo consulta' };
+let quien = [];
+export const ultima = async () => { const a = await rpc('ultima_accion', { p_ambito: 'usuarios' }); return a && { ...a, lineas: describir(a) }; };
+export const deshacer = async id => { await rpc('deshacer_accion', { p_id: id }); await abrir(...quien); return 'Cambio deshecho.'; };
 export async function abrir(rol, yo) {
+  quien = [rol, yo];
   const us = (await leer('usuarios', {}, 'email')).sort((a, b) => !a.nombre - !b.nombre || a.apellido.localeCompare(b.apellido));
-  $('usuarios').innerHTML = `<div class="cab"><h1>Usuarios</h1><button class="p" id="inv">Invitar</button></div><div class="tabla alta"><table class="rej"><thead><tr><th></th><th>Nombre</th><th>Apellido</th><th>Correo</th><th>Rol</th><th></th></tr></thead><tbody>${us.map(u => `<tr><td>${avatar(u, 32)}</td><td>${esc(u.nombre) || '<span class="soft">Perfil sin completar</span>'}</td><td>${esc(u.apellido)}</td><td>${esc(u.email)}</td><td>${ROL[u.rol]}</td><td>${u.email === yo.email ? '' : `<button class="mini" data-quita="${esc(u.email)}">Quitar acceso</button>`}</td></tr>`).join('')}</tbody></table></div>`;
+  $('usuarios').innerHTML = `<div class="cab"><h1>Usuarios</h1><span class="sep"></span><button class="p" id="inv">Invitar</button></div><div class="tabla alta"><table class="rej"><thead><tr><th></th><th>Nombre</th><th>Apellido</th><th>Correo</th><th>Rol</th><th></th></tr></thead><tbody>${us.map(u => `<tr><td>${avatar(u, 32)}</td><td>${esc(u.nombre) || '<span class="soft">Perfil sin completar</span>'}</td><td>${esc(u.apellido)}</td><td>${esc(u.email)}</td><td>${ROL[u.rol]}</td><td>${u.email === yo.email ? '' : `<button class="mini" data-quita="${esc(u.email)}">Quitar acceso</button>`}</td></tr>`).join('')}</tbody></table></div>`;
   const otra = () => abrir(rol, yo);
   $('inv').onclick = () => dialogo({ titulo: 'Invitar a un usuario', cuerpo: '<label>Correo<input name="email" type="email" required></label><p class="soft">Recibirá un correo con un enlace para elegir su contraseña. De momento entra con acceso de solo consulta.</p>', boton: 'Enviar invitación', guardar: async f => {
     const email = f.email.value.trim().toLowerCase(), { data, error } = await sb.functions.invoke('invitar', { body: { email, vuelta: location.origin + location.pathname } });

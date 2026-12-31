@@ -25,3 +25,10 @@ let fest = new Set();
 export const ponerFestivos = l => { fest = new Set(l.map(f => f.fecha)); };
 export function dias(a, b) { if (!a || !b) return null; let n = 0; const x = new Date(a + 'T12:00Z'), y = new Date(b + 'T12:00Z'); while (x < y) { x.setUTCDate(x.getUTCDate() + 1); if (x.getUTCDay() % 6 && !fest.has(x.toISOString().slice(0, 10))) n++; } return n; }
 export const guarda = (k, v) => { try { localStorage.setItem('aip3-' + k, v); } catch { } }, lee = k => { try { return localStorage.getItem('aip3-' + k); } catch { return null; } };
+/* Números con punto de mil siempre */
+export const n0 = n => n == null || n === '' ? '' : String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+export const num = n => n == null || n === '' ? '' : String(+n).replace('.', ',');
+export const finde = f => !(new Date(f + 'T12:00Z').getUTCDay() % 6), laborable = f => !finde(f) && !fest.has(f);
+export const sumar = (f, n) => { const d = new Date(f + 'T12:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+export const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+export const nMes = m => `${MESES[+m.slice(5) - 1]} ${m.slice(0, 4)}`;

@@ -3,16 +3,27 @@ import { $, aviso, esc, ponerFestivos, dialogo, avatar, guarda, lee } from './ui
 import * as actual from './actual.js';
 import * as maestro from './maestro.js';
 import * as usuarios from './usuarios.js';
+import * as simulacion from './simulacion.js';
 
-const VISTAS = { actual, maestro, usuarios };
+const VISTAS = { actual, simulacion, maestro, usuarios };
 let rol, vista = 'actual', correo, yo, turno = 0;
 
-async function mostrar() {
+/* Deshacer: enseña qué va a deshacer en la pantalla en la que estás */
+async function deshacer() {
+  const V = VISTAS[vista], b = $('deshacer'); b.disabled = true;
+  try {
+    if (!V.ultima) return dialogo({ titulo: 'Nada que deshacer', cuerpo: '<p>La simulación solo calcula: no guarda ningún cambio.</p>' });
+    const u = await V.ultima(); if (!u) return dialogo({ titulo: 'Nada que deshacer', cuerpo: vista === 'actual' && document.getElementById('hoy') ? '<p>Vuelve a hoy para deshacer movimientos.</p>' : '<p>No hay cambios registrados en esta pantalla.</p>' });
+    dialogo({ titulo: 'Deshacer el último cambio', cuerpo: `<ul class="cambios">${u.lineas.map(l => `<li>${esc(l)}</li>`).join('')}</ul><p class="soft">Lo hizo ${esc(u.quien)} el ${new Date(u.creada).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}.</p>`, boton: 'Deshacer', guardar: async () => { const r = await V.deshacer(u.id); aviso(r); } });
+  } catch (e) { aviso(e.message, true); } finally { b.disabled = false; }
+}
+async function mostrar(atras) {
+  if (!atras) history.pushState({ v: vista, o: VISTAS[vista].opcion?.v }, '');
   aviso(''); guarda('vista', vista); const V = VISTAS[vista], t = ++turno;
   for (const v in VISTAS) { $(v).hidden = v !== vista; document.querySelector(`[data-v=${v}]`).toggleAttribute('aria-current', v === vista); }
-  const op = V.OPCIONES || []; $('sub').hidden = !op.length; if (op.length) { V.opcion.v ||= op.some(o => o[0] === lee('op-' + vista)) ? lee('op-' + vista) : op[0][0]; $('sub').innerHTML = op.map(([k, n]) => `<button data-op="${k}" ${k === V.opcion.v ? 'aria-current="page"' : ''}>${n}</button>`).join(''); }
-  document.body.classList.add('cargando');
-  try { if (vista === 'actual') ponerFestivos(await leer('festivos', {}, 'fecha')); if (t === turno) await V.abrir(rol, yo); } catch (e) { if (t === turno) aviso(e.message, true); } finally { if (t === turno) document.body.classList.remove('cargando'); }
+  const op = V.OPCIONES || []; $('sub').hidden = false; if (op.length) { V.opcion.v ||= op.some(o => o[0] === lee('op-' + vista)) ? lee('op-' + vista) : op[0][0]; } $('sub').innerHTML = `<div>${op.map(([k, n]) => `<button data-op="${k}" ${k === V.opcion.v ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</div>${rol === 'lector' ? '' : '<button id="deshacer" title="Deshacer el último cambio"><svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path d="M7.500 4L3.500 8l4 4M4 8h8a4.500 4.500 0 0 1 0 9H8" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Deshacer</span></button>'}`;
+  $('sub').querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); document.body.classList.add('cargando');
+  try { if (vista === 'actual' || vista === 'maestro') ponerFestivos(await leer('festivos', {}, 'fecha')); if (t === turno) await V.abrir(rol, yo); } catch (e) { if (t === turno) aviso(e.message, true); } finally { if (t === turno) document.body.classList.remove('cargando'); }
 }
 const pintarYo = () => { $('yo').innerHTML = avatar(yo, 34) + `<span>${esc(`${yo.nombre} ${yo.apellido}`.trim() || 'Completa tu perfil')}</span>`; };
 async function entrar(s) {
@@ -63,8 +74,11 @@ $('lf').onsubmit = async e => {
 document.addEventListener('click', async e => { if (e.target.closest('[data-salir]')) { await sb.auth.signOut({ scope: 'local' }); location.reload(); } });
 $('yo').onclick = perfil;
 $('menu').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { vista = b.dataset.v; mostrar(); } };
-$('sub').onclick = e => { const b = e.target.closest('[data-op]'); if (b) { VISTAS[vista].opcion.v = b.dataset.op; guarda('op-' + vista, b.dataset.op); mostrar(); } };
-actual.preparar(); maestro.preparar();
+$('sub').onclick = e => { const b = e.target.closest('[data-op]'); if (e.target.closest('#deshacer')) return deshacer(); if (b) { VISTAS[vista].opcion.v = b.dataset.op; guarda('op-' + vista, b.dataset.op); mostrar(); } };
+actual.preparar(); maestro.preparar(); simulacion.preparar();
+/* Ir atrás se queda dentro de AIP. En Safari, deslizar de lado sobre algo que ya no se mueve más no cambia de página */
+addEventListener('popstate', e => { if (!rol) return; if (!e.state?.v) { history.pushState({ v: vista, o: VISTAS[vista].opcion?.v }, ''); return; } if ($('dlg').open) $('dlg').close(); vista = e.state.v; if (e.state.o) VISTAS[vista].opcion.v = e.state.o; mostrar(true); });
+document.addEventListener('wheel', e => { if (e.defaultPrevented || e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; for (let n = e.target; n instanceof Element; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX) && (e.deltaX > 0 ? n.scrollLeft + n.clientWidth < n.scrollWidth - 1 : n.scrollLeft > 0)) return; } e.preventDefault(); }, { passive: false });
 
 let recupera = /type=(recovery|invite)/.test(location.hash);
 sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { recupera = true; $('login').hidden = false; modoLogin('nueva'); } });

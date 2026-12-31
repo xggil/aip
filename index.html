@@ -3,9 +3,9 @@
 <title>AIP · Industrial Planning</title><meta name="robots" content="noindex"><meta name="theme-color" content="#1f2f54">
 <link rel="icon" href="icono.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icono-180.png"><link rel="manifest" href="app.webmanifest">
 <meta name="apple-mobile-web-app-title" content="AIP"><meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="app.css?v=3"></head><body>
+<link rel="stylesheet" href="app.css?v=4"></head><body>
 <header><button id="marca" title="Instalar AIP en el móvil"><img src="icono.svg" alt="" width="40" height="40"><span><b>AIP</b><small>Industrial Planning</small></span></button>
-<nav id="menu" hidden aria-label="Menú principal"><button data-v="actual">Actual</button><button data-v="maestro">Maestro</button><button data-v="usuarios">Usuarios</button></nav><span class="sep"></span><button id="yo" hidden title="Editar mis datos"></button></header>
+<nav id="menu" hidden aria-label="Menú principal"><button data-v="actual">Actual</button><button data-v="simulacion">Simulación</button><button data-v="maestro">Maestro</button><button data-v="usuarios">Usuarios</button></nav><span class="sep"></span><button id="yo" hidden title="Editar mis datos"></button></header>
 <nav id="sub" hidden aria-label="Opciones"></nav>
 <p id="aviso" role="status" hidden></p>
 <main>
@@ -15,8 +15,9 @@
 <p id="lotros"><button type="button" class="enlace" data-m="entrar">Ya tengo cuenta</button><button type="button" class="enlace" data-m="crear">Crear cuenta</button><button type="button" class="enlace" data-m="olvido">He olvidado la contraseña</button></p></form></section>
 <section id="sinacceso" hidden><h2>Tu correo todavía no tiene acceso</h2><p>La cuenta existe, pero falta que un administrador de AIP te invite.</p><button data-salir>Salir</button></section>
 <section id="actual" hidden><div class="cab" id="barra"></div><div id="vista"></div></section>
+<section id="simulacion" hidden></section>
 <section id="maestro" hidden></section>
 <section id="usuarios" hidden></section>
 </main><dialog id="dlg"></dialog>
-<script type="importmap">{"imports":{"./datos.js":"./datos.js?v=3","./ui.js":"./ui.js?v=3","./config.js":"./config.js?v=3","./rejilla.js":"./rejilla.js?v=3","./actual.js":"./actual.js?v=3","./ficha.js":"./ficha.js?v=3","./tabla.js":"./tabla.js?v=3","./visual.js":"./visual.js?v=3","./mapa.js":"./mapa.js?v=3","./plano.js":"./plano.js?v=3","./maestro.js":"./maestro.js?v=3","./usuarios.js":"./usuarios.js?v=3"}}</script>
-<script src="supabase-js.js"></script><script type="module" src="app.js?v=3"></script></body></html>
+<script type="importmap">{"imports":{"./datos.js":"./datos.js?v=4","./ui.js":"./ui.js?v=4","./config.js":"./config.js?v=4","./rejilla.js":"./rejilla.js?v=4","./actual.js":"./actual.js?v=4","./ficha.js":"./ficha.js?v=4","./tabla.js":"./tabla.js?v=4","./visual.js":"./visual.js?v=4","./mapa.js":"./mapa.js?v=4","./plano.js":"./plano.js?v=4","./maestro.js":"./maestro.js?v=4","./usuarios.js":"./usuarios.js?v=4","./sim.js":"./sim.js?v=4","./simulacion.js":"./simulacion.js?v=4","./planta.js":"./planta.js?v=4","./recorrido.js":"./recorrido.js?v=4","./cambios.js":"./cambios.js?v=4"}}</script>
+<script src="supabase-js.js"></script><script type="module" src="app.js?v=4"></script></body></html>
