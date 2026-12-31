@@ -14,7 +14,7 @@ comment on table public.takt is 'Días laborables que necesita cada tipo de coch
 
 insert into public.linea_proyectos select distinct linea_id, proyecto_id from public.rutas where linea_id is not null;
 update public.lineas set sentido = -1 where sector = 'fitting';
-insert into public.linea_zonas(linea_id, zona_id) select l.id, z.id from public.lineas l join public.zonas z on z.codigo = case when l.sector = 'caldereria' then 'P1' when l.sector = 'pintura' then 'PI' when l.sector = 'electrico' then 'TE' when l.sector = 'fitting' and l.codigo in ('L1','L2','L3','L4') then 'P2' end order by l.sector, l.codigo;
+insert into public.linea_zonas(linea_id, zona_id) select l.id, z.id from public.lineas l join public.zonas z on z.codigo = case when l.sector = 'caldereria' then 'P1' when l.sector = 'pintura' then 'PI' when l.sector = 'electrico' then 'TE' when l.sector = 'fitting' and l.codigo in ('L1','L2','L3','L4') then 'P2' when l.sector = 'fitting' and l.codigo in ('L5','L6') then 'AC' end order by l.sector, l.codigo;
 update public.linea_zonas q set rect = jsonb_build_object('x', z.rect -> 'x', 'y', z.rect -> 'y', 'w', z.rect -> 'w', 'h', .0395) from public.lineas l, public.zonas z where l.id = q.linea_id and l.codigo = 'L1' and l.sector = 'fitting' and z.id = q.zona_id and z.rect is not null;
 update public.puntos p set zona_id = q.zona_id from public.linea_zonas q where q.linea_id = p.linea_id and p.zona_id is null;
 
