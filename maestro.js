@@ -34,11 +34,11 @@ const colsCoches = (max, v, vacio = true) => Array.from({ length: Math.max(max, 
 const VISTA = {
   async proyectos(t) {
     const prod = new Set(await rpc('en_produccion')); if (t !== turno) return; const orden = p => SIT.findIndex(x => x[0] === p.situacion) * 2 + (prod.has(p.id) ? 0 : 1);
-    marco('Proyectos', filtro('sit', 'Estado', [['', 'Todos'], ...SIT], F.sit)); const n = p => compo(p.id).reduce((s, c) => s + (c.ts_hasta - c.ts_desde + 1) * c.tipos.length, 0);
+    marco('Proyectos', filtro('sit', 'Estado', [['', 'Todos'], ...SIT], F.sit)); const n = p => compo(p.id).some(c => c.provisional) ? 0 : compo(p.id).reduce((s, c) => s + (c.ts_hasta - c.ts_desde + 1) * c.tipos.length, 0);
     tablaM({ filas: C.ps.filter(p => !F.sit || p.situacion === F.sit).sort((a, b) => orden(a) - orden(b) || a.id - b.id), clase: f => f.situacion === 'terminado' ? 'term' : '', confirmar: borrarProyecto, borrar: () => {},
       abrir: f => ({ ...f, coches: tiposDe(f.id).map(k => ({ id: k.id, codigo: k.codigo })) }), nuevo: () => ({ codigo: '', nombre: '', destino: '', tipo: 'tren', trenes: '', situacion: 'previsto', coches: [1, 2, 3].map(() => ({ id: '', codigo: '' })) }), guardar: v => rpc('guardar_proyecto', { p: { ...v, trenes: +v.trenes || 0 } }),
       cols: [{ k: 'codigo', t: 'Código', ancho: 5, ver: f => `<b>${esc(f.codigo)}</b>` }, { k: 'nombre', t: 'Nombre', ancho: 28 }, { k: 'destino', t: 'Destino', ancho: 18 }, { k: 'tipo', t: 'Tipo', tipo: 'sel', ops: () => TIPOS, ver: f => nom(TIPOS, f.tipo) }, { k: 'situacion', t: 'Estado', tipo: 'sel', ops: () => SIT, ver: f => nom(SIT, f.situacion) },
-        { k: 'trenes', t: 'Trenes', tipo: 'num', min: 0, ancho: 7, ver: f => n0(f.trenes) || '<span class="falta">Falta</span>' }, { k: 'n', t: 'Coches', fijo: 1, ver: f => f.id ? n0(n(f) || '') : '' },
+        { k: 'trenes', t: 'Trenes', tipo: 'num', min: 0, ancho: 7, ver: f => n0(f.trenes) || '<span class="falta">Falta</span>' }, { k: 'n', t: 'Coches', fijo: 1, ver: f => f.id ? n0(n(f) || '') || (f.trenes ? '<span class="soft" title="Saldrá cuando definas su composición">Sin composición</span>' : '') : '' },
         { k: 'coches', t: 'Nombres de los coches', ver: f => tiposDe(f.id).map(k => esc(k.codigo)).join(' '), editar: v => `<span class="varios">${v.coches.map(c => `<input data-cid="${c.id}" value="${esc(c.codigo)}" maxlength="4" style="width:6ch" aria-label="Nombre de coche">`).join('')}<button type="button" class="mini" data-otro title="Añadir otro coche">+</button></span>`, leer: (td, v) => { v.coches = [...td.querySelectorAll('input')].map(i => ({ id: i.dataset.cid, codigo: i.value.trim().toUpperCase() })); } }] });
   },
   composicion() {
@@ -110,8 +110,9 @@ async function borrarComposicion(f) {
   dialogo({ titulo: `Eliminar la composición ${tr}`, cuerpo: `<p class="alerta">Afecta a <b>${n0(h.trenes)} trenes y ${n0(h.coches)} coches</b>. Pasan a tener la composición de la fila vecina: de «${esc(n(f))}» a «${esc(n(v))}».${quita.length ? ` <b>Desaparecen los coches ${esc(quita.join(', '))}</b> de esos trenes, con su sitio en Orden.` : ''}${pone.length ? ` Se crean los coches ${esc(pone.join(', '))}.` : ''}</p><p>Revisa después las rutas de esos trenes.</p><label class="check"><input type="checkbox" name="ok" required>Entiendo lo que va a cambiar</label>`, boton: 'Eliminar', guardar: async () => { await rpc('borrar_composicion', { p_id: f.id }); await pintar(); aviso('Composición eliminada.'); } });
 }
 /* Deshacer: el último cambio del Maestro */
-export async function ultima() { if (!admin) return null; const a = await rpc('ultima_accion', { p_ambito: 'maestro' }); return a && { ...a, lineas: describir(a, C) }; }
-export async function deshacer(id) { await rpc('deshacer_accion', { p_id: id }); H = null; await pintar(); return 'Cambio deshecho.'; }
+export const ultimas = async () => admin ? (await rpc('ultimas_acciones', { p_ambito: 'maestro' })).map(a => ({ ...a, lineas: describir(a, C) })) : [];
+export async function deshacer(id) { await rpc('deshacer_accion', { p_id: id }); return 'Cambio deshecho.'; }
+export const recargar = async () => { H = null; await pintar(); };
 
 /* Calendario */
 const iso = (a, m, d) => `${a}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, MES = m => new Date(2026, m, 1).toLocaleDateString('es-ES', { month: 'long' });

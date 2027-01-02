@@ -8,7 +8,7 @@ Web estática sin compilación, publicada con GitHub Pages. Los datos están en 
 
 - `index.html`: página única. Al publicar cambios, subir el número `?v=` de los estilos y módulos para que el navegador no mezcle versiones
 - `app.js`: entrada, menú y perfil
-- `actual.js`: módulo Actual, con `tabla.js`, `visual.js`, `mapa.js` y `ficha.js` (fichas y registro de fechas)
+- `actual.js`: módulo Actual, con `tabla.js`, `visual.js`, `mapa.js`, `ficha.js` (fichas y movimientos) y `filtros.js` (filtros comunes)
 - `simulacion.js`, `sim.js`: módulo Simulación y su motor de cálculo
 - `maestro.js`, `rejilla.js`: módulo Maestro y tabla editable común
 - `planta.js`: Zonas, Líneas y Estaciones; `recorrido.js`: diagramas de Rutas; `cambios.js`: explica qué deshace Deshacer

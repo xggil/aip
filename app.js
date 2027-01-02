@@ -8,13 +8,15 @@ import * as simulacion from './simulacion.js';
 const VISTAS = { actual, simulacion, maestro, usuarios };
 let rol, vista = 'actual', correo, yo, turno = 0;
 
-/* Deshacer: enseña qué va a deshacer en la pantalla en la que estás */
+/* Deshacer: los últimos cambios de la pantalla en la que estás, del más nuevo al más antiguo. Se deshacen en orden */
 async function deshacer() {
   const V = VISTAS[vista], b = $('deshacer'); b.disabled = true;
   try {
-    if (!V.ultima) return dialogo({ titulo: 'Nada que deshacer', cuerpo: '<p>La simulación solo calcula: no guarda ningún cambio.</p>' });
-    const u = await V.ultima(); if (!u) return dialogo({ titulo: 'Nada que deshacer', cuerpo: vista === 'actual' && document.getElementById('hoy') ? '<p>Vuelve a hoy para deshacer movimientos.</p>' : '<p>No hay cambios registrados en esta pantalla.</p>' });
-    dialogo({ titulo: 'Deshacer el último cambio', cuerpo: `<ul class="cambios">${u.lineas.map(l => `<li>${esc(l)}</li>`).join('')}</ul><p class="soft">Lo hizo ${esc(u.quien)} el ${new Date(u.creada).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}.</p>`, boton: 'Deshacer', guardar: async () => { const r = await V.deshacer(u.id); aviso(r); } });
+    if (!V.ultimas) return dialogo({ titulo: 'Nada que deshacer', cuerpo: '<p>La simulación solo calcula: no guarda ningún cambio.</p>' });
+    const us = await V.ultimas(); if (!us.length) return dialogo({ titulo: 'Nada que deshacer', cuerpo: vista === 'actual' && $('hoy') ? '<p>Vuelve a hoy para deshacer movimientos.</p>' : '<p>No hay cambios registrados en esta pantalla.</p>' });
+    const { d } = dialogo({ titulo: 'Deshacer', cuerpo: `<p class="soft">Últimos cambios, el más reciente arriba. Al marcar uno se marcan también los posteriores.</p><ol class="ultimos">${us.map((u, i) => `<li><label><input type="checkbox" data-n="${i}" ${i ? '' : 'checked'}><span>${u.lineas.map(esc).join('<br>')}<small>${esc(u.quien)}, ${new Date(u.creada).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}</small></span></label></li>`).join('')}</ol>`, boton: 'Deshacer 1 cambio',
+      guardar: async () => { const n = d.querySelectorAll('[data-n]:checked').length; let r, k = 0; try { for (; k < n; k++) r = await V.deshacer(us[k].id); } finally { if (k) await V.recargar(); } aviso(n === 1 ? r : `${n} cambios deshechos.`); } });
+    const cs = [...d.querySelectorAll('[data-n]')], bot = d.querySelector('.p'); cs.forEach((c, i) => { c.onchange = () => { const n = c.checked ? i + 1 : i; cs.forEach((x, j) => { x.checked = j < n; }); bot.textContent = `Deshacer ${n} ${n === 1 ? 'cambio' : 'cambios'}`; bot.disabled = !n; }; });
   } catch (e) { aviso(e.message, true); } finally { b.disabled = false; }
 }
 async function mostrar(atras) {

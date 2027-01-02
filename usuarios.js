@@ -4,8 +4,9 @@ import { describir } from './cambios.js';
 export const opcion = {};
 const ROL = { admin: 'Administrador', editor: 'Editor', lector: 'Solo consulta' };
 let quien = [];
-export const ultima = async () => { const a = await rpc('ultima_accion', { p_ambito: 'usuarios' }); return a && { ...a, lineas: describir(a) }; };
-export const deshacer = async id => { await rpc('deshacer_accion', { p_id: id }); await abrir(...quien); return 'Cambio deshecho.'; };
+export const ultimas = async () => (await rpc('ultimas_acciones', { p_ambito: 'usuarios' })).map(a => ({ ...a, lineas: describir(a) }));
+export const deshacer = async id => { await rpc('deshacer_accion', { p_id: id }); return 'Cambio deshecho.'; };
+export const recargar = () => abrir(...quien);
 export async function abrir(rol, yo) {
   quien = [rol, yo];
   const us = (await leer('usuarios', {}, 'email')).sort((a, b) => !a.nombre - !b.nombre || a.apellido.localeCompare(b.apellido));

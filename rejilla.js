@@ -6,7 +6,7 @@ export function rejilla(el, o) {
   let ed = null, ocupado = false;
   const cols = () => typeof o.cols === 'function' ? o.cols(ed?.v) : o.cols, fila = id => o.filas.find(f => String(f.id) === String(id));
   const ver = (c, f) => c.ver ? c.ver(f) : esc(f[c.k]);
-  const control = (c, v) => c.editar ? c.editar(v) : c.fijo ? (c.ver ? c.ver(v) : esc(v[c.k])) : c.tipo === 'sel' ? `<select name="${c.k}" aria-label="${esc(c.t)}">${opc(c.ops(v), v[c.k])}</select>` : `<input name="${c.k}" aria-label="${esc(c.t)}" ${c.tipo === 'num' ? 'type="number" min="' + (c.min ?? 1) + '"' : ''} value="${esc(v[c.k])}" style="width:${c.ancho || 10}ch" ${c.lista ? `list="${c.lista}"` : ''}>`;
+  const control = (c, v) => c.editar ? c.editar(v) : c.fijo ? (c.ver ? c.ver(v) : esc(v[c.k])) : c.tipo === 'sel' ? `<select name="${c.k}" aria-label="${esc(c.t)}">${opc(c.ops(v), v[c.k])}</select>` : `<input name="${c.k}" aria-label="${esc(c.t)}" ${c.tipo === 'num' ? 'type="number" min="' + (c.min ?? 1) + '"' : ''} value="${esc(v[c.k])}" style="width:${c.ancho || 10}ch" ${c.max ? `maxlength="${c.max}"` : ''} ${c.lista ? `list="${c.lista}"` : ''}>`;
   const trEd = cs => `<tr class="ed" data-ed>${cs.map(c => `<td data-k="${c.k}">${control(c, ed.v)}</td>`).join('')}<td class="acc"></td></tr>`;
   function pintar() {
     const cs = cols(), n = cs.length + 1, v = el.querySelector('.alta'), sx = v?.scrollLeft, sy = v?.scrollTop;
@@ -29,6 +29,7 @@ export function rejilla(el, o) {
   }
   const confirmar = f => dialogo({ titulo: 'Eliminar', cuerpo: `<p>${esc(o.quien(f))}</p>`, boton: 'Eliminar', guardar: async () => { if (await o.borrar(f) === false) return false; await o.recargar(); aviso('Eliminado.'); } });
   el.onclick = async e => {
+    const f0 = e.target.closest('tr[data-id]'); if (f0 && !e.target.closest('[data-acc],[data-borra]')) o.alPulsar?.(fila(f0.dataset.id));
     if (!o.admin || e.target.closest('[data-ed]')) return;
     const b = e.target.closest('[data-borra]'), ac = e.target.closest('[data-acc]'), tr = e.target.closest('tr'); if (!tr || !el.contains(tr) || tr.closest('thead')) return;
     const id = tr.dataset.id, k = e.target.closest('td')?.dataset.k;

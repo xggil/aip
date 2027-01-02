@@ -6,9 +6,9 @@ let tAviso;
 export function aviso(t, malo) { const a = $('aviso'); a.textContent = t; a.className = malo ? 'malo' : ''; a.hidden = !t; clearTimeout(tAviso); if (t && !malo) tAviso = setTimeout(() => { a.hidden = true; }, 9000); }
 export const opc = (lista, sel) => lista.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(sel ?? '') ? ' selected' : ''}>${esc(t)}</option>`).join('');
 /* Diálogo con formulario. guardar(form) puede lanzar un error, que se muestra dentro */
-export function dialogo({ titulo, cuerpo, boton, guardar, extra = '' }) {
+export function dialogo({ titulo, sub, cuerpo, boton, guardar, extra = '' }) {
   const d = $('dlg');
-  d.innerHTML = `<form method="dialog"><h2>${esc(titulo)}</h2>${cuerpo}<p class="err" aria-live="polite"></p><div class="fila"><button type="button" class="cerrar">${boton ? 'Cancelar' : 'Cerrar'}</button>${extra}${boton ? `<button class="p" value="ok">${esc(boton)}</button>` : ''}</div></form>`;
+  d.innerHTML = `<form method="dialog"><h2>${esc(titulo)}${sub ? ` <small>${esc(sub)}</small>` : ''}</h2>${cuerpo}<p class="err" aria-live="polite"></p><div class="fila"><button type="button" class="cerrar">${boton ? 'Cancelar' : 'Cerrar'}</button>${extra}${boton ? `<button class="p" value="ok">${esc(boton)}</button>` : ''}</div></form>`;
   const f = d.querySelector('form'), err = d.querySelector('.err');
   const cerrar = () => d.close();
   d.querySelector('.cerrar').onclick = cerrar;
